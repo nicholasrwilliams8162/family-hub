@@ -10,6 +10,10 @@ This folder is the project. On the machine it is called HomeBase. On GitHub the 
 - `client.py` — connects to an MCP server and lists its tools.
 - `demo_server.py` — a practice server with fake tools.
 - `tokens.py` — reads API tokens from the environment.
+- `groupme_server.py` — lists GroupMe groups and recent messages.
+- `gamechanger_server.py` — lists events from a GameChanger calendar link.
+- `sportsengine_server.py` — lists SportsEngine organizations, teams, and events.
+- `band_server.py` — lists BAND groups and recent posts.
 - `.env.example` — token names. Copy it to `.env` and fill in the values.
 
 ## Design docs
@@ -43,6 +47,51 @@ chmod 600 .env
 
 ```bash
 uv run --env-file .env python tokens.py
+```
+
+## GroupMe
+
+List the server's tools:
+
+```bash
+uv run client.py groupme_server.py
+```
+
+After `GROUPME_TOKEN` is set in `.env`:
+
+```bash
+uv run --env-file .env client.py groupme_server.py list_groups
+uv run --env-file .env client.py groupme_server.py get_recent_messages group_id=123
+```
+
+## GameChanger
+
+GameChanger has no public API. Paste one team's calendar link into `.env` as `GAMECHANGER_CALENDAR_URL`. In the phone app: team, gear, Schedule Sync, Copy Calendar Link.
+
+```bash
+uv run --env-file .env client.py gamechanger_server.py list_events
+```
+
+One link is one team. The screen to paste the link comes later, with the Control app.
+
+## SportsEngine
+
+This server reads the official API. It does not change teams or events. The token comes from API Settings in SportsEngine HQ. A normal parent login does not provide one.
+
+```bash
+uv run --env-file .env client.py sportsengine_server.py list_organizations
+uv run --env-file .env client.py sportsengine_server.py list_teams organization_id=12345
+uv run --env-file .env client.py sportsengine_server.py list_events organization_id=12345
+uv run --env-file .env client.py sportsengine_server.py list_team_events team_id=TEAMID
+```
+
+## BAND
+
+This server reads the official BAND API. It does not write posts. Register an app at [developers.band.us](https://developers.band.us/develop/guide/api), then use My Apps and Connect BAND account. Put the access token in `.env` as `BAND_ACCESS_TOKEN`.
+
+```bash
+uv run --env-file .env client.py band_server.py list_bands
+uv run --env-file .env client.py band_server.py get_recent_posts band_key=BANDKEY
 ```
 
 ## Remote
